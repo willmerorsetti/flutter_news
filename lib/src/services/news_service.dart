@@ -46,6 +46,9 @@ class NewsService with ChangeNotifier {
   set selectedCategory( String valor ) {
     this._selectedCategory = valor;
 
+    // Debug: mostrar la categoría seleccionada cuando cambia
+    print('[NewsService] selectedCategory set: $valor');
+
     this._isLoading = true;
     this.getArticlesByCategory( valor );
     notifyListeners();
@@ -56,14 +59,21 @@ class NewsService with ChangeNotifier {
 
 
   getTopHeadlines() async {
-    
-        final url ='$_URL_NEWS/top-headlines?apiKey=$_APIKEY&country=ca';
+    // Debug: obtener titulares principales (sin categoría)
+        final url ='$_URL_NEWS/top-headlines?apiKey=$_APIKEY&country=us';
+        print('[NewsService] fetchTopHeadlines -> $url');
         final resp = await http.get(Uri.parse(url));
+
+        print('[NewsService] top-headlines status: ${resp.statusCode}');
+        // opcional: imprimir cuerpo completo si status != 200
+        if (resp.statusCode != 200) {
+          print('[NewsService] top-headlines body: ${resp.body}');
+        }
 
         final newsResponse = newsResponseFromJson( resp.body );
 
         this.headlines.addAll( newsResponse.articles ?? <Article>[] );
-      notifyListeners();
+        notifyListeners();
   }
 
   getArticlesByCategory( String category ) async {
@@ -74,8 +84,14 @@ class NewsService with ChangeNotifier {
         return this.categoryArticles[category];
       }
 
-      final url ='$_URL_NEWS/top-headlines?apiKey=$_APIKEY&country=ca&category=$category';
+      final url ='$_URL_NEWS/top-headlines?apiKey=$_APIKEY&country=us&category=$category';
+      print('[NewsService] fetchByCategory -> $url');
       final resp = await http.get(Uri.parse(url));
+
+      print('[NewsService] category=$category status: ${resp.statusCode}');
+      if (resp.statusCode != 200) {
+        print('[NewsService] category=$category body: ${resp.body}');
+      }
 
       final newsResponse = newsResponseFromJson( resp.body );
 
